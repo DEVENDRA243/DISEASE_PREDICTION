@@ -161,7 +161,10 @@ def _load_artifacts() -> Dict[str, Any]:
     encoder = joblib.load(BASE_DIR / "encoder.joblib")
     scaler = joblib.load(BASE_DIR / "scaler.joblib")
     feature_names = list(joblib.load(BASE_DIR / "feature_names.joblib"))
-    explainer = joblib.load(BASE_DIR / "gb_explainer.joblib")
+    import shap
+
+    # Build TreeExplainer directly from the loaded GB model (avoids pickled numba dependency across OS/cloud hosts)
+    explainer = shap.TreeExplainer(gb_model)
 
     with open(BASE_DIR / "metrics.json", "r", encoding="utf-8") as f:
         metrics = json.load(f)
