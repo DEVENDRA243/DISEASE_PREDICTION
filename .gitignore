@@ -1,0 +1,11 @@
+.streamlit/
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+frontend/node_modules/
+frontend/dist/
