@@ -1,8 +1,8 @@
-# Core ML & Data
+# Core ML & Data (pinned to match trained .joblib artifacts)
 pandas>=2.2.2
 numpy>=1.26.4,<3.0.0
 joblib>=1.4.2
-scikit-learn>=1.5.2
+scikit-learn==1.7.2
 shap>=0.46.0
 scipy>=1.13.0
 
