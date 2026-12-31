@@ -6,9 +6,7 @@ const SUB_NAV = [
   { label: "Benchmarks", path: "/benchmarks" },
 ];
 
-export default function SubpageHeader({ route, navigate, health }) {
-  const aucStr = health ? health.roc_auc.toFixed(3) : "0.932";
-  const eceStr = health ? health.ece.toFixed(4) : "0.0465";
+export default function SubpageHeader({ route, navigate }) {
 
   return (
     <header className="sub-header no-print">
@@ -56,11 +54,6 @@ export default function SubpageHeader({ route, navigate, health }) {
             );
           })}
         </nav>
-
-        <div className="sub-status">
-          <span className="status-dot" aria-hidden="true" />
-          <span>GB · AUC {aucStr} · ECE {eceStr}</span>
-        </div>
       </div>
     </header>
   );

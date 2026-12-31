@@ -63,11 +63,6 @@ export default function BenchmarksSection({ benchmarks }) {
         <div className="bench-header">
           <p className="kicker">Evaluator benchmarks</p>
           <h2 className="section-heading">Model Validation &amp; Calibration</h2>
-          <p className="bench-lead section-copy">
-            Kept separate from the clinical intake screen so physicians see one clear Gradient
-            Boosting estimate, while evaluators can verify every metric directly against the
-            80/20 stratified hold-out split ({benchmarks.evaluation}).
-          </p>
         </div>
 
         {/* Exact Verified Metrics Table */}

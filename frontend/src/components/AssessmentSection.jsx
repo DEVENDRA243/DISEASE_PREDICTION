@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import AskCard from "./AskCard";
 
 const FIELD_DISPLAY_NAMES = {
@@ -18,17 +18,17 @@ const FIELD_DISPLAY_NAMES = {
 };
 
 const INITIAL_PATIENT = {
-  age: 54,
-  sex: 1,
-  cp: 3,
-  trestbps: 142,
-  chol: 258,
-  fbs: 1,
+  age: 50,
+  sex: 0,
+  cp: 1,
+  trestbps: 120,
+  chol: 190,
+  fbs: 0,
   restecg: 0,
-  thalach: 144,
+  thalach: 150,
   exang: 0,
-  oldpeak: 1.0,
-  slope: 2,
+  oldpeak: 0.0,
+  slope: 1,
   ca: 0,
   thal: 3,
 };
@@ -115,11 +115,10 @@ function RiskArc({ percent, tierCode }) {
 
 export default function AssessmentSection({ presets = [] }) {
   const [form, setForm] = useState(INITIAL_PATIENT);
-  const [activePreset, setActivePreset] = useState("borderline");
+  const [activePreset, setActivePreset] = useState(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [history, setHistory] = useState([]);
 
   // What-If simulator state
   const [whatIf, setWhatIf] = useState({ trestbps: 122, chol: 195, thalach: 158 });
@@ -139,7 +138,7 @@ export default function AssessmentSection({ presets = [] }) {
     [form]
   );
 
-  const runPrediction = async (payload, presetLabel = null) => {
+  const runPrediction = async (payload) => {
     setLoading(true);
     setError("");
     setSimResult(null);
@@ -160,21 +159,6 @@ export default function AssessmentSection({ presets = [] }) {
         chol: payload.chol ?? 223,
         thalach: payload.thalach ?? 140,
       });
-      setHistory((prev) =>
-        [
-          {
-            id: `${Date.now()}`,
-            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-            label: presetLabel || "Custom patient",
-            age: payload.age ?? "—",
-            risk: data.risk_percent,
-            tier: data.risk_tier.level,
-            code: data.risk_tier.code,
-            imputed: data.completeness.imputed_count,
-          },
-          ...prev,
-        ].slice(0, 5)
-      );
     } catch {
       setError("Backend API is offline. Start FastAPI with: uvicorn backend.main:app --port 8000");
     } finally {
@@ -182,16 +166,10 @@ export default function AssessmentSection({ presets = [] }) {
     }
   };
 
-  // Run initial borderline preview silently on mount if backend is up
-  useEffect(() => {
-    runPrediction(INITIAL_PATIENT, "Borderline Metabolic");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const handlePreset = (preset) => {
     setActivePreset(preset.id);
     setForm({ ...preset.values });
-    runPrediction(preset.values, preset.label);
+    runPrediction(preset.values);
   };
 
   const setField = (key, val) => {
@@ -303,17 +281,11 @@ export default function AssessmentSection({ presets = [] }) {
             {label}
             {aiFilledKeys.has(key) && <span className="ai-dot-badge">Report</span>}
           </label>
-          <div className="field-top-right">
-            {badge && <span className={`pill pill-${badge.tone}`}>{badge.text}</span>}
-            <button
-              type="button"
-              className={`unknown-toggle${isUnknown ? " is-active" : ""}`}
-              onClick={() => toggleUnknown(key, fallback)}
-              title="Toggle unknown (will be imputed from cohort baseline)"
-            >
-              {isUnknown ? "Enter value" : "Unknown"}
-            </button>
-          </div>
+          {badge && (
+            <div className="field-top-right">
+              <span className={`pill pill-${badge.tone}`}>{badge.text}</span>
+            </div>
+          )}
         </div>
         {!isUnknown ? (
           <div className="range-row">
@@ -342,7 +314,12 @@ export default function AssessmentSection({ presets = [] }) {
             </span>
           </div>
         ) : (
-          <p className="unknown-note">Marked unknown — median value will be imputed transparently.</p>
+          <p className="unknown-note">
+            Not provided — will be estimated from cohort baseline.{" "}
+            <button type="button" className="link-btn" onClick={() => setField(key, fallback)}>
+              Enter value
+            </button>
+          </p>
         )}
       </div>
     );
@@ -358,13 +335,6 @@ export default function AssessmentSection({ presets = [] }) {
             {label}
             {aiFilledKeys.has(key) && <span className="ai-dot-badge">Report</span>}
           </label>
-          <button
-            type="button"
-            className={`unknown-toggle${isUnknown ? " is-active" : ""}`}
-            onClick={() => toggleUnknown(key, fallback)}
-          >
-            {isUnknown ? "Enter" : "Unknown"}
-          </button>
         </div>
         {!isUnknown ? (
           <select
@@ -379,7 +349,12 @@ export default function AssessmentSection({ presets = [] }) {
             ))}
           </select>
         ) : (
-          <p className="unknown-note">Mode value will be imputed.</p>
+          <p className="unknown-note">
+            Not provided — will be estimated.{" "}
+            <button type="button" className="link-btn" onClick={() => setField(key, fallback)}>
+              Enter
+            </button>
+          </p>
         )}
       </div>
     );
@@ -395,8 +370,8 @@ export default function AssessmentSection({ presets = [] }) {
             <p className="kicker">Clinical triage</p>
             <h2 className="section-heading">Cardiovascular Risk Assessment</h2>
             <p className="assess-lead section-copy">
-              Enter available bedside vitals and stress-test markers. Any field marked Unknown is
-              dynamically imputed using training-cohort statistics and flagged in the report.
+              Enter available bedside vitals and stress-test markers to estimate cardiovascular
+              risk.
             </p>
           </div>
           <div className="completeness-box" aria-live="polite">
@@ -461,7 +436,7 @@ export default function AssessmentSection({ presets = [] }) {
               />
               <div className="dropzone-row">
                 <div className="dropzone-copy">
-                  <span className="dropzone-kicker">Gemini Vision · Auto-Fill</span>
+                  <span className="dropzone-kicker">Smart Document Auto-Fill</span>
                   <strong>Import a lab report or ECG summary</strong>
                   <p>Upload PNG, JPG, WEBP, or PDF (max 8 MB) to extract available vitals for review.</p>
                 </div>
@@ -482,7 +457,7 @@ export default function AssessmentSection({ presets = [] }) {
                       Extracted {uploadInfo.fields_found} field(s) from {uploadInfo.filename}
                     </strong>
                     <button type="button" className="link-btn" onClick={applyReportOnly}>
-                      Set missing to Unknown
+                      Use report values only
                     </button>
                   </div>
                   <p className="dropzone-note">{uploadInfo.notes}</p>
@@ -623,9 +598,6 @@ export default function AssessmentSection({ presets = [] }) {
             <div className="result-card printable-report">
               <div className="result-card-head">
                 <div>
-                  <span className="kicker" style={{ marginBottom: 6 }}>
-                    Primary model · Gradient Boosting
-                  </span>
                   <h3 className="serif result-title">
                     {result ? result.risk_tier.level : "Awaiting Assessment"}
                   </h3>
@@ -641,21 +613,6 @@ export default function AssessmentSection({ presets = [] }) {
                 <>
                   <RiskArc percent={result.risk_percent} tierCode={result.risk_tier.code} />
                   <p className="result-summary">{result.risk_tier.summary}</p>
-
-                  <div className="result-meta-strip">
-                    <div>
-                      <span>Pred. Max HR</span>
-                      <strong>{result.derived_vitals.predicted_max_hr} bpm</strong>
-                    </div>
-                    <div>
-                      <span>% HR Achieved</span>
-                      <strong>{result.derived_vitals.hr_achieved_pct}%</strong>
-                    </div>
-                    <div>
-                      <span>Rate-Pressure</span>
-                      <strong>{result.derived_vitals.rate_pressure_product.toLocaleString()}</strong>
-                    </div>
-                  </div>
 
                   {/* Warnings & Imputation Transparency */}
                   {result.warnings.length > 0 && (
@@ -710,9 +667,6 @@ export default function AssessmentSection({ presets = [] }) {
                   <div className="guidance-block">
                     <div className="subhead-row">
                       <h4>Suggested Clinical Next Steps</h4>
-                      <span className="source-pill">
-                        {result.guidance.source === "gemini" ? "Gemini AI" : "Clinical Protocol"}
-                      </span>
                     </div>
                     <ul className="guidance-list">
                       {result.guidance.next_steps.map((step, i) => (
@@ -732,17 +686,14 @@ export default function AssessmentSection({ presets = [] }) {
                     <button type="button" className="btn-outline" onClick={() => window.print()}>
                       Print / Save PDF Report
                     </button>
-                    <span className="cal-note">
-                      Model AUC {result.model_metrics.roc_auc.toFixed(3)} · ECE{" "}
-                      {result.model_metrics.ece.toFixed(4)}
-                    </span>
                   </div>
                 </>
               ) : (
                 <div className="result-empty">
+                  <RiskArc percent={0} tierCode="low" />
                   <p>
                     {error ||
-                      "Fill in at least 3 clinical fields (including Age, Chest Pain, or Resting BP) and click Generate Risk Assessment."}
+                      "Adjust clinical parameters or load a sample case, then click Generate Risk Assessment."}
                   </p>
                 </div>
               )}
@@ -807,40 +758,6 @@ export default function AssessmentSection({ presets = [] }) {
                     </span>
                   )}
                 </div>
-              </div>
-            )}
-
-            {/* Session History */}
-            {history.length > 0 && (
-              <div className="history-card no-print">
-                <div className="subhead-row">
-                  <h4>Session Case Log</h4>
-                  <span>Recent {history.length}</span>
-                </div>
-                <table className="mini-table">
-                  <thead>
-                    <tr>
-                      <th>Time</th>
-                      <th>Case</th>
-                      <th>Age</th>
-                      <th>Risk</th>
-                      <th>Imputed</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {history.map((h) => (
-                      <tr key={h.id}>
-                        <td>{h.time}</td>
-                        <td>{h.label}</td>
-                        <td>{h.age}</td>
-                        <td>
-                          <span className={`pill pill-tier-${h.code}`}>{h.risk.toFixed(1)}%</span>
-                        </td>
-                        <td>{h.imputed}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
               </div>
             )}
           </div>

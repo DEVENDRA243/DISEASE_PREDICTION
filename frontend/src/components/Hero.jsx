@@ -191,25 +191,6 @@ export default function Hero({
                 <span className="spec-scan" />
               </div>
             </aside>
-
-            <div className="hero-notes">
-              <p>
-                Every cardiac profile holds a story. We bring 13 clinical markers into focus,
-                estimating coronary risk with transparent calibration.
-              </p>
-              <p>
-                Validated across four multi-center cohorts using Gradient Boosting, calibrated
-                for reliable probabilities.
-              </p>
-              <p>
-                Better clinical conversations begin with clear, plain-language risk factors you
-                can review before your visit.
-              </p>
-              <p className="note-contact">
-                Research prototype for academic demonstration only — not a substitute for
-                professional medical diagnosis.
-              </p>
-            </div>
           </div>
         </div>
       </div>

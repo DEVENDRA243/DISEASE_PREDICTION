@@ -65,7 +65,6 @@ export default function AskCard({ result, formValues }) {
       <div className="subhead-row">
         <h4>Ask About This Result</h4>
         <div className="ask-head-right">
-          <span className="source-pill">Gemini AI</span>
           {messages.length > 0 && (
             <button
               type="button"
@@ -129,9 +128,6 @@ export default function AskCard({ result, formValues }) {
           Ask
         </button>
       </form>
-      <p className="ask-disclaimer">
-        Grounded in this assessment only · Informational, not medical advice.
-      </p>
     </div>
   );
 }

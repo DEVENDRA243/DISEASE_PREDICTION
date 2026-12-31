@@ -661,7 +661,7 @@ async def extract_report(request: Request, file: UploadFile = File(...)) -> Dict
     if _GEMINI_CLIENT is None or _GEMINI_TYPES is None:
         raise HTTPException(
             status_code=503,
-            detail="Gemini API key is not configured. Add GEMINI_API_KEY to your .env file and restart the server.",
+            detail="Document extraction service is not configured. Please check server environment settings.",
         )
 
     content_type = (file.content_type or "").lower().strip()
@@ -710,10 +710,10 @@ Return strict JSON with this exact schema:
         err_msg = str(e)
         if _GEMINI_KEY and _GEMINI_KEY in err_msg:
             err_msg = err_msg.replace(_GEMINI_KEY, "[REDACTED]")
-        raise HTTPException(status_code=502, detail=f"Gemini extraction failed: {err_msg[:220]}")
+        raise HTTPException(status_code=502, detail=f"Document extraction failed: {err_msg[:220]}")
 
     if not raw_text:
-        raise HTTPException(status_code=502, detail="Gemini returned an empty response for this document.")
+        raise HTTPException(status_code=502, detail="Document extraction returned an empty response.")
 
     try:
         if raw_text.startswith("```"):
@@ -778,7 +778,7 @@ def ask_about_result(request: Request, req: AskRequest) -> Dict[str, Any]:
         return {
             "source": "offline",
             "answer": (
-                "Live Q&A requires GEMINI_API_KEY in your .env file. "
+                "The live clinical assistant is currently unavailable. "
                 "Based on this assessment, focus on your top clinical drivers above "
                 "and review them with a qualified physician."
             ),
@@ -799,19 +799,23 @@ def ask_about_result(request: Request, req: AskRequest) -> Dict[str, Any]:
     )
 
     system_prompt = (
-        "You are CardioLab Assistant, a calm, plain-language clinical decision-support explainer.\n"
-        "Strict rules:\n"
-        "- Ground EVERY answer strictly in the patient assessment context below.\n"
+        "You are CardioLab Assistant, a warm, calm, plain-language clinical explainer.\n"
+        "Conversation rules:\n"
+        "- If the user only sends a greeting or small talk (e.g. 'hi', 'hello', 'hey', 'thanks', 'ok', 'bye'), "
+        "reply naturally in ONE short sentence (for greetings, offer briefly to explain their result or markers). "
+        "Do NOT dump their risk score, vitals, drivers, or emergency warnings for a greeting.\n"
+        "- For a specific question (e.g. about one marker or term), answer ONLY what was asked in 2-4 concise sentences. "
+        "Do not repeat the entire patient profile unless asked.\n"
+        "- Only give the full risk breakdown when the user explicitly asks why their risk is a given percentage or asks for a summary.\n"
+        "- Keep replies grounded in the patient context below, plain English, under 90 words, and free of ML jargon (never mention SHAP, log-odds, or tree splits).\n"
+        "- Clinical accuracy: NEVER claim an elevated clinical value (such as cholesterol >= 240 mg/dL or resting BP >= 140 mm Hg) "
+        "is healthy or 'protects' the patient, even if the model nudged risk slightly downward relative to severe cases. "
+        "If such a value appears, note neutrally that the value itself is still elevated clinically.\n"
         "- Do NOT diagnose disease, prescribe medications, or suggest dosages.\n"
-        "- Remind the user to consult a licensed physician if they ask for medical decisions or mention emergency symptoms.\n"
-        "- Keep the answer concise (under 100 words), clear, and free of ML jargon (do not talk about SHAP or log-odds).\n\n"
-        f"CURRENT PATIENT CONTEXT:\n"
-        f"- Primary Model: Gradient Boosting (AUC 0.9324, ECE 0.0465)\n"
+        "- Only add a physician/emergency reminder when the user asks for medical decisions, treatment advice, or mentions symptoms.\n\n"
+        f"CURRENT PATIENT CONTEXT (reference ONLY when relevant to the user's message):\n"
         f"- Estimated Likelihood: {req.risk_percent:.1f}% ({req.risk_tier})\n"
-        f"- Top 4 Clinical Drivers: {driver_summary}\n"
-        f"- Derived Vitals: Pred. Max HR {req.derived_vitals.get('predicted_max_hr', '—')} bpm, "
-        f"% HR Achieved {req.derived_vitals.get('hr_achieved_pct', '—')}%, "
-        f"Rate-Pressure Product {req.derived_vitals.get('rate_pressure_product', '—')}\n"
+        f"- Top 4 Model Drivers: {driver_summary}\n"
         f"- Entered Vitals: {vitals_summary}\n"
         f"- Imputed Missing Fields: {req.imputed_count}\n"
     )
