@@ -1850,17 +1850,164 @@
   .subpage-shell .site-footer {
     width: var(--section-width);
   }
+  .subpage-shell .assess-section,
+  .subpage-shell .bench-section {
+    padding-top: 28px;
+  }
+
+  /* 4. Full-width segmented mobile subpage header */
   .sub-header-inner {
-    flex-wrap: wrap;
-    padding: 10px 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 0;
+  }
+  .sub-brand {
+    align-self: flex-start;
+  }
+  .sub-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .sub-nav-link {
+    justify-content: center;
+    padding: 0 8px;
+    font-size: 13px;
+    min-height: 40px;
+    border-radius: 9px;
   }
   .sub-status {
     display: none;
   }
-  .sub-nav-link {
-    padding: 0 11px;
-    font-size: 12px;
-    min-height: 36px;
+
+  /* 3. Full-width data completeness box */
+  .assess-header {
+    gap: 16px;
+  }
+  .completeness-box {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* 2. Neat 2x2 sample case preset grid */
+  .preset-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 20px 0 18px;
+  }
+  .preset-caption {
+    grid-column: 1 / -1;
+    margin: 0 0 2px;
+  }
+  .preset-btn {
+    width: 100%;
+    padding: 10px 12px;
+    min-height: 58px;
+    justify-content: center;
+  }
+
+  /* 6. Comfortable mobile intake cards & sliders */
+  .intake-panel,
+  .result-card,
+  .whatif-card,
+  .ask-card,
+  .bench-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .field-card {
+    min-height: auto;
+    padding: 12px;
+  }
+  .range-row {
+    gap: 8px;
+  }
+  .range-readout {
+    width: 102px;
+    gap: 6px;
+  }
+  .range-readout input[type="number"] {
+    width: 58px;
+    height: 36px;
+    font-size: 13px;
+  }
+  .unit-sm {
+    width: 38px;
+    font-size: 10.5px;
+  }
+
+  /* 1. Benchmarks table -> clean 2x3 stacked mobile metric cards (no horizontal scroll!) */
+  .bench-table-card {
+    overflow-x: visible;
+    background: transparent;
+    border: none;
+  }
+  .bench-table,
+  .bench-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .bench-table thead {
+    display: none;
+  }
+  .bench-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bench-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: #ffffff;
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    overflow: hidden;
+    padding: 4px;
+  }
+  .bench-table tr.is-selected {
+    border-color: var(--lab-red);
+    background: #fff9fa;
+  }
+  .bench-table td:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    padding: 12px 12px 10px;
+    border-bottom: 1px solid var(--hairline);
+    text-align: left;
+  }
+  .bench-table td.num {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f4f2f4;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .bench-table td.num::before {
+    content: attr(data-label);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .bench-table td:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+  .bench-footnote {
+    margin-top: 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: #ffffff;
   }
 }
 
@@ -2096,6 +2243,22 @@
   margin: 8px 0 0;
   font-size: 10.5px;
   color: var(--text-muted);
+}
+
+@media (max-width: 767px) {
+  /* 5. Full-width Upload Report button (placed after base dropzone rules so cascade wins) */
+  .report-dropzone {
+    padding: 14px;
+  }
+  .dropzone-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .dropzone-btn {
+    width: 100%;
+    min-height: 42px;
+  }
 }
 
 /* =========================================================================

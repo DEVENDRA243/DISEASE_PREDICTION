@@ -94,12 +94,12 @@ export default function BenchmarksSection({ benchmarks }) {
                       <strong>{name}</strong>
                       {isPrimary && <span className="primary-tag">Primary</span>}
                     </td>
-                    <td className="num">{(d.Accuracy * 100).toFixed(2)}</td>
-                    <td className="num">{d.Precision.toFixed(4)}</td>
-                    <td className="num">{d.Recall.toFixed(4)}</td>
-                    <td className="num">{d["F1-Score"].toFixed(4)}</td>
-                    <td className="num">{d["ROC-AUC"].toFixed(4)}</td>
-                    <td className="num">{d.ECE.toFixed(4)}</td>
+                    <td className="num" data-label="Accuracy">{(d.Accuracy * 100).toFixed(2)}%</td>
+                    <td className="num" data-label="Precision">{d.Precision.toFixed(4)}</td>
+                    <td className="num" data-label="Recall">{d.Recall.toFixed(4)}</td>
+                    <td className="num" data-label="F1-Score">{d["F1-Score"].toFixed(4)}</td>
+                    <td className="num" data-label="ROC-AUC">{d["ROC-AUC"].toFixed(4)}</td>
+                    <td className="num" data-label="ECE ↓">{d.ECE.toFixed(4)}</td>
                   </tr>
                 );
               })}
