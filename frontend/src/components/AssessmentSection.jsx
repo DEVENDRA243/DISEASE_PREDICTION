@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState } from "react";
 import AskCard from "./AskCard";
 
+// Flip to true to show the Print / Save PDF Report button again.
+const SHOW_PRINT_BUTTON = false;
+
 const FIELD_DISPLAY_NAMES = {
   age: "Age",
   sex: "Sex",
@@ -682,11 +685,13 @@ export default function AssessmentSection({ presets = [] }) {
                   </div>
 
                   {/* Actions */}
-                  <div className="report-actions no-print">
-                    <button type="button" className="btn-outline" onClick={() => window.print()}>
-                      Print / Save PDF Report
-                    </button>
-                  </div>
+                  {SHOW_PRINT_BUTTON && (
+                    <div className="report-actions no-print">
+                      <button type="button" className="btn-outline" onClick={() => window.print()}>
+                        Print / Save PDF Report
+                      </button>
+                    </div>
+                  )}
                 </>
               ) : (
                 <div className="result-empty">
